@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easy Job Placements - Student Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet"> 
+    <style>
+        /* --- Global Styles --- */
+        :root {
+            --primary-color: #007bff; /* Blue (Default) */
+            --secondary-color: #28a745; /* Green */
+            --danger-color: #dc3545; /* Red */
+            --background-color: #f0f2f5; /* Lighter background */
+            --card-bg-color: #ffffff;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08); /* Softer, deeper shadow */
+            --input-focus-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+            --border-radius: 8px;
+        }
+        body {
+            font-family: 'Poppins', sans-serif; /* Applied new font */
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);2
+            line-height: 1.6;
+            color: #333;
+        }
+        .hidden {
+            display: none !important;
+        }
+        /* --- Header & Navigation --- */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1.2em 40px; /* Increased padding */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15); /* More subtle header shadow */
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.6em; /* Slightly larger title */
+            font-weight: 700;
+        }
+        nav a {
+            color: white;
+            margin-left: 20px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s, opacity 0.2s;
+            cursor: pointer;
+        }
+        nav a:hover {
+            opacity: 0.9;
+            text-decoration: underline;
+        }
+        /* --- Main Content --- */
+        .dashboard {
+            padding: 40px;
+            max-width: 1200px;
+            margin: 40px auto; /* More margin */
+            background-color: var(--card-bg-color);
+            border-radius: 12px; /* Increased radius */
+            box-shadow: var(--shadow);
+        }
+        .dashboard h2 {
+            color: var(--primary-color);
+            border-bottom: 2px solid #e9ecef; /* Lighter divider */
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            font-weight: 600;
+            font-size: 2em;
+        }
+        /* Dashboard specific styles */
+        #student-dashboard h2 {
+            color: var(--secondary-color);
+            border-bottom: 2px solid var(--secondary-color);
+        }
+        /* Admin-specific status display */
+        #server-status-display {
+            font-size: 1.1em;
+            font-weight: 600;
+            padding: 12px;
+            border-radius: var(--border-radius);
+            margin-top: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: inline-block; /* Fit content width */
+        }
+        .status-active { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .status-inactive { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        /* --- Cards and Lists --- */
+        .card {
+            background-color: #f8f9fa;
+            padding: 30px; /* More padding */
+            margin-bottom: 30px;
+            border-radius: var(--border-radius);
+            border-left: 5px solid var(--secondary-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        .card h3 {
+            font-weight: 600;
+            color: #495057;
+        }
+        .job-item, .student-item {
+            background: var(--card-bg-color);
+            border: 1px solid #ddd;
+            padding: 18px; /* More padding */
+            margin-bottom: 12px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease-in-out; /* Smooth transition for hover */
+        }
+        .job-item:hover, .student-item:hover {
+            box-shadow: 0 3px 10px rgba(0, 123, 255, 0.1);
+            transform: translateY(-2px); /* Subtle lift on hover */
+        }
+        .job-details h4, .student-details h4 { 
+            margin: 0 0 5px 0; 
+            color: var(--primary-color); 
+            font-weight: 600;
+        }
+        .job-details p, .student-details p { 
+            margin: 0; 
+            color: #6c757d; /* Darker gray for better contrast */
+            font-size: 0.95em; 
+        }
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .status-applied { 
+            background-color: #cce5ff; 
+            color: var(--primary-color);
+            border: 1px solid #b8daff;
+        }
+        /* New Status Styles for Officer View */
+        .status-shortlisted { background-color: #c3e6cb; color: #155724; }
+        .status-rejected { background-color: #f5c6cb; color: #721c24; }
+        .status-default { background-color: #e2e6ea; color: #495057; }
+        /* --- Forms --- */
+        label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-weight: 500; 
+            color: #495057;
+        }
+        input[type="text"], input[type="email"], input[type="password"], select, input[type="color"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            box-sizing: border-box;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, select:focus {
+            border-color: var(--primary-color);
+            box-shadow: var(--input-focus-shadow);
+            outline: none;
+        }
+        input[type="color"] {
+            height: 40px;
+            padding: 2px;
+            width: 50px;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: none;
+        }
+        .color-picker-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            background-color: white;
+        }
+        .color-display {
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            margin-left: 10px;
+        }
+        /* --- Buttons --- */
+        .action-button, .login-btn, .danger-button {
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s, box-shadow 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* Slight lift */
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .action-button, .login-btn {
+            background-color: var(--secondary-color);
+        }
+        .action-button:hover, .login-btn:hover { 
+            background-color: #1e7e34;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15); 
+        }
+        .apply-btn {
+            background-color: var(--primary-color);
+            font-size: 0.9em;
+            padding: 8px 15px;
+        }
+        .apply-btn:hover { 
+            background-color: #0056b3; 
+            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.2);
+        }
+        .danger-button {
+            background-color: var(--danger-color);
+            margin-top: 10px; /* Ensure spacing */
+        }
+        .danger-button:hover { 
+            background-color: #bd2130; 
+            box-shadow: 0 4px 8px rgba(220, 53, 69, 0.2);
+        }
+        /* New Styles for Officer Action Buttons */
+        .officer-btn {
+            font-size: 0.8em;
+            padding: 5px 10px;
+            font-weight: 600;
+            margin-left: 8px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        .btn-recruit {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        .btn-recruit:hover {
+            background-color: #1e7e34;
+        }
+        .btn-reject {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        .btn-reject:hover {
+            background-color: #bd2130;
+        }
+        /* --- NEW: Status Icons --- */
+        .status-icon {
+            font-size: 1.5em; /* Larger size for visibility */
+            font-weight: 900;
+            margin-left: 10px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .icon-accepted {
+            color: var(--secondary-color); /* Green for Recruit */
+        }
+        .icon-rejected {
+            color: var(--danger-color); /* Red for Reject */
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #343a40;
+            color: #f8f9fa;
+            margin-top: 50px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Campus Placement Portal</h1>
+        <nav>
+            <a id="nav-home">Home</a>
+            <a id="nav-logout" class="hidden">Logout</a>
+        </nav>
+    </header>
+    <main id="app-container">
+        <section id="landing-view" class="dashboard">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h2>🚪 Login Page</h2>
+                <p>We connect students with great companies to make campus hiring smooth.</p>
+            </div>
+            <div class="auth-container">
+                <div id="login-section">
+                    <h3>Member Login</h3>
+                    <form id="login-form">
+                        <label for="username">Username (Email for Students):</label>
+                        <input type="text" id="username" required>
+                        <label for="password">Password:</label>
+                        <input type="password" id="password" required>
+                        <label for="role-select">Login as:</label>
+                        <select id="role-select">
+                            <option value="student">Student</option>
+                            <option value="employer">Employer (e.g., **employer@comp.com**)</option>
+                            <option value="officer">Placement Officer (e.g., **officer@uni.com**)</option>
+                            <option value="admin">Admin (e.g., **admin@uni.com**)</option>
+                        </select>
+                        <button type="submit" class="action-button login-btn" style="width:100%">Log In</button>
+                    </form>
+                    <span class="toggle-link" id="go-to-register">New Student? Register Here</span>
+                </div>
+                <div id="register-section" class="hidden">
+                    <h3>Student Registration</h3>
+                    <form id="register-form">
+                        <label for="reg-name">Full Name:</label>
+                        <input type="text" id="reg-name" required>
+                        <label for="reg-email">Email ID (Used for Login):</label>
+                        <input type="email" id="reg-email" required>
+                        <label for="reg-password">Create Password:</label>
+                        <input type="password" id="reg-password" required>
+                        <button type="submit" class="action-button login-btn" style="width:100%">Register Now</button>
+                    </form>
+                    <span class="toggle-link" id="go-to-login">Already have an account? Login</span>
+                </div>
+            </div>
+        </section>
+        <section id="student-dashboard" class="dashboard hidden">
+            <h2 id="student-greeting">🎓 Student Portal</h2>
+            <div class="card">
+                <h3>🚀 New Companies to Apply</h3>
+                <p><i>Browse currently open positions matching your profile.</i></p>
+                <div id="available-jobs-list">
+                    </div>
+            </div>
+            <div class="card">
+                <h3>✅ Applied Companies Status</h3>
+                <p><i>Track the status of your applications.</i></p>
+                <div id="applied-jobs-list">
+                    <p style="color:#777;">You haven't applied to any companies yet.</p>
+                </div>
+            </div>
+        </section>
+        <section id="employer-dashboard" class="dashboard hidden">
+            <h2>💼 Employer Dashboard</h2>
+            <div class="card" style="border-left-color: var(--primary-color);">
+                <h3>Registered Student Profiles</h3>
+                <p><i>View the details of all registered students.</i></p>
+                <div id="registered-students-list">
+                    </div>
+            </div>
+            <div class="card"><h3>Manage Postings</h3><p>Employer features go here...</p></div>
+        </section>
+        <section id="officer-dashboard" class="dashboard hidden">
+            <h2>📊 Placement Officer Portal</h2>
+            <div class="card">
+                <h3>Current Job Applicants</h3>
+                <p><i>View all students who have applied for open positions and manage their status.</i></p>
+                <div id="job-applicants-officer-list">
+                    </div>
+            </div>
+        </section>
+        <section id="admin-dashboard" class="dashboard hidden">
+            <h2>🛠️ Admin Dashboard</h2>
+            <div class="card" style="border-left-color: #3f51b5;">
+                <h3>System Overview</h3>
+                <p>Monitor the health and key metrics of the portal.</p>
+                <div id="server-status-display" class="status-active status-badge">
+                    ✅ Server Status: **Active**
+                </div>
+                <p>Total Registered Students: <strong id="student-count">0</strong></p>
+                <button class="action-button" onclick="toggleServerStatus()">Toggle Server Active/Inactive</button>
+            </div>
+            <div class="card" style="border-left-color: #ff9800;">
+                <h3>Theme Customization</h3>
+                <p>Change the portal's primary color.</p>
+                <div class="color-picker-container">
+                    <label for="primary-color-picker" style="margin-bottom: 0; font-weight: 600;">Select Primary Color:</label>
+                    <input type="color" id="primary-color-picker" value="#007bff">
+                    <div id="color-preview" class="color-display" style="background-color: #007bff;"></div> 
+                </div>
+                <button class="action-button" onclick="applyPrimaryColor()">Apply Color</button>
+                <button class="danger-button" onclick="resetPrimaryColor()">Reset to Default Blue</button>
+            </div>
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2025 Easy Job Placements. All rights reserved.</p>
+    </footer>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DATA SIMULATION ---
+            let allUsers = [
+                { id: 100, username: "student@uni.com", password: "123", role: "student", name: "Alice Johnson", appliedJobIds: [1] }, 
+                { id: 101, username: "employer@comp.com", password: "123", role: "employer", name: "Company HR", appliedJobIds: [] },
+                { id: 102, username: "officer@uni.com", password: "123", role: "officer", name: "Placement Officer", appliedJobIds: [] },
+                { id: 103, username: "admin@uni.com", password: "123", role: "admin", name: "System Admin", appliedJobIds: [] },
+                { id: 104, username: "bob@uni.com", password: "123", role: "student", name: "Bob Smith", appliedJobIds: [1, 2] } 
+            ];
+            const allJobs = [
+                { id: 1, company: "Google", role: "Software Engineer", location: "Bangalore", salary: "12 LPA" },
+                { id: 2, company: "Deloitte", role: "Business Analyst", location: "Hyderabad", salary: "7 LPA" },
+                { id: 3, company: "TCS", role: "System Engineer", location: "Chennai", salary: "4.5 LPA" },
+                { id: 4, company: "Amazon", role: "SDE Intern", location: "Pune", salary: "30k/month" }
+            ];
+            // Modified: jobApplications now tracks status per application (Job ID -> [{studentId, status}])
+            let jobApplications = {};
+            allJobs.forEach(job => {
+                jobApplications[job.id] = allUsers
+                    .filter(u => u.role === 'student' && u.appliedJobIds.includes(job.id))
+                    .map(u => ({ studentId: u.id, status: 'Applied' }));
+            });
+            // Set an initial status for demonstration (e.g., Alice is Shortlisted for Google)
+            if (jobApplications[1]) {
+                const aliceApp = jobApplications[1].find(app => app.studentId === 100);
+                if (aliceApp) aliceApp.status = 'Shortlisted';
+            }
+            // Set an initial status for demonstration (e.g., Bob is Rejected for Deloitte)
+            if (jobApplications[2]) {
+                const bobApp = jobApplications[2].find(app => app.studentId === 104);
+                if (bobApp) bobApp.status = 'Rejected';
+            }
+            let currentUser = null;
+            let isServerActive = true; 
+            // --- DOM ELEMENTS ---
+            const views = {
+                landing: document.getElementById('landing-view'),
+                student: document.getElementById('student-dashboard'),
+                employer: document.getElementById('employer-dashboard'),
+                officer: document.getElementById('officer-dashboard'),
+                admin: document.getElementById('admin-dashboard')
+            };
+            const forms = {
+                login: document.getElementById('login-section'),
+                register: document.getElementById('register-section')
+            };
+            const navLogout = document.getElementById('nav-logout');
+            const availableListEl = document.getElementById('available-jobs-list');
+            const appliedListEl = document.getElementById('applied-jobs-list');
+            const studentGreetingEl = document.getElementById('student-greeting');
+            const registeredStudentsListEl = document.getElementById('registered-students-list');
+            const officerApplicantsListEl = document.getElementById('job-applicants-officer-list');
+            // Admin-specific elements
+            const serverStatusDisplayEl = document.getElementById('server-status-display');
+            const studentCountEl = document.getElementById('student-count');
+            const primaryColorPickerEl = document.getElementById('primary-color-picker');
+            const colorPreviewEl = document.getElementById('color-preview');
+            // --- NAVIGATION FUNCTIONS ---
+            function switchView(viewName) {
+                Object.values(views).forEach(el => el.classList.add('hidden'));
+                if(views[viewName]) views[viewName].classList.remove('hidden');
+                if(viewName === 'landing') {
+                    navLogout.classList.add('hidden');
+                } else {
+                    navLogout.classList.remove('hidden');
+                }
+            }
+            function checkServerStatus() {
+                if (!isServerActive) {
+                    alert("System is currently INACTIVE. Operations are restricted. Contact Admin for details.");
+                    return false;
+                }
+                return true;
+            }
+            // --- AUTHENTICATION LOGIC ---
+            // Toggle between Login and Register forms
+            document.getElementById('go-to-register').addEventListener('click', () => {
+                forms.login.classList.add('hidden');
+                forms.register.classList.remove('hidden');
+            });
+            document.getElementById('go-to-login').addEventListener('click', () => {
+                forms.register.classList.add('hidden');
+                forms.login.classList.remove('hidden');
+            });
+            // Handle Registration 
+            document.getElementById('register-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!checkServerStatus()) {
+                    alert("Registration failed. The portal is currently inactive for student operations.");
+                    return;
+                }
+                const name = document.getElementById('reg-name').value;
+                const email = document.getElementById('reg-email').value;
+                const password = document.getElementById('reg-password').value;
+                if (allUsers.find(u => u.username === email)) {
+                    alert("This email is already registered. Please login.");
+                    return;
+                }
+                const newUser = {
+                    id: allUsers.length + 100, // Simple unique ID
+                    username: email,
+                    password: password, 
+                    role: "student",
+                    name: name,
+                    appliedJobIds: []
+                };
+                allUsers.push(newUser);
+                alert(`Registration Successful for ${name}! Please Login using your email.`);
+                // Switch back to login form
+                document.getElementById('login-form').reset();
+                forms.register.classList.add('hidden');
+                forms.login.classList.remove('hidden');
+                renderAdminDashboard();
+            });
+            // Handle Login
+            document.getElementById('login-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const role = document.getElementById('role-select').value;
+                const usernameInput = document.getElementById('username').value;
+                const passwordInput = document.getElementById('password').value;
+                currentUser = allUsers.find(u => u.username === usernameInput && u.password === passwordInput && u.role === role);
+                if (currentUser) {
+                    // Check server status only for non-admin users
+                    if (role !== 'admin' && !isServerActive) {
+                        alert("Login denied: The portal is currently INACTIVE for this role. Contact the Placement Officer or Admin.");
+                        currentUser = null;
+                        return;
+                    }
+                    if (role === 'student') {
+                        studentGreetingEl.textContent = `Welcome Back, ${currentUser.name}! 👋`;
+                        renderStudentDashboard();
+                        switchView('student');
+                    } else if (role === 'employer') {
+                        renderEmployerDashboard();
+                        switchView('employer');
+                    } else if (role === 'officer') {
+                        renderOfficerDashboard();
+                        switchView('officer');
+                    } else if (role === 'admin') {
+                        renderAdminDashboard();
+                        switchView('admin');
+                    }
+                    document.getElementById('login-form').reset();
+                    document.getElementById('username').value = usernameInput; // Keep username in login field as a hint
+                } else {
+                    alert("Login failed. Check your username, password, and selected role.");
+                }
+            });
+            // Handle Logout
+            navLogout.addEventListener('click', () => {
+                currentUser = null;
+                alert("Logged out successfully.");
+                switchView('landing');
+                forms.register.classList.add('hidden');
+                forms.login.classList.remove('hidden');
+            });
+            // --- STUDENT DASHBOARD LOGIC ---
+            function getApplicationStatus(jobId) {
+                const jobApps = jobApplications[jobId] || [];
+                const application = jobApps.find(app => app.studentId === currentUser.id);
+                return application ? application.status : 'N/A';
+            }
+            function renderStudentDashboard() {
+                availableListEl.innerHTML = '';
+                appliedListEl.innerHTML = '';
+                // 1. Render Available Jobs
+                const jobsToApply = allJobs.filter(job => !currentUser.appliedJobIds.includes(job.id));
+                if(jobsToApply.length === 0) {
+                    availableListEl.innerHTML = '<p>No new jobs available. You have applied to all current postings.</p>';
+                } else {
+                    jobsToApply.forEach(job => {
+                        const jobCard = document.createElement('div');
+                        jobCard.className = 'job-item';
+                        jobCard.innerHTML = `
+                            <div class="job-details">
+                                <h4>${job.company} - ${job.role}</h4>
+                                <p>📍 ${job.location} | 💰 ${job.salary}</p>
+                            </div>
+                            <button class="action-button apply-btn" onclick="applyForJob(${job.id})">Apply</button>
+                        `;
+                        availableListEl.appendChild(jobCard);
+                    });
+                }
+                // 2. Render Applied Companies
+                const appliedJobs = allJobs.filter(job => currentUser.appliedJobIds.includes(job.id));
+                if(appliedJobs.length === 0) {
+                    appliedListEl.innerHTML = '<p style="color:#777;">You haven\'t applied to any companies yet.</p>';
+                } else {
+                    appliedJobs.forEach(job => {
+                        const status = getApplicationStatus(job.id);
+                        let statusClass;
+                        let statusText;
+                        if (status === 'Shortlisted') {
+                            statusClass = 'status-shortlisted';
+                            statusText = 'Shortlisted! 🎉';
+                        } else if (status === 'Rejected') {
+                            statusClass = 'status-rejected';
+                            statusText = 'Rejected 😔';
+                        } else {
+                            statusClass = 'status-applied';
+                            statusText = 'Applied Successfully';
+                        }
+                        const appCard = document.createElement('div');
+                        appCard.className = 'job-item';
+                        appCard.innerHTML = `
+                            <div class="job-details">
+                                <h4>${job.company}</h4>
+                                <p>${job.role}</p>
+                            </div>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        `;
+                        appliedListEl.appendChild(appCard);
+                    });
+                }
+            }
+            // Expose apply function to global scope so HTML onclick works
+            window.applyForJob = function(jobId) {
+                if (!checkServerStatus()) return;
+                const job = allJobs.find(j => j.id === jobId);
+                if(!confirm(`Are you sure you want to apply for ${job.company} - ${job.role}?`)) return;
+                // Add to user's appliedJobIds
+                currentUser.appliedJobIds.push(jobId);
+                // Update simulated jobApplications object with initial status
+                if (jobApplications[jobId]) {
+                    jobApplications[jobId].push({ studentId: currentUser.id, status: 'Applied' });
+                } else {
+                    jobApplications[jobId] = [{ studentId: currentUser.id, status: 'Applied' }];
+                }
+                alert("Application Submitted Successfully!");
+                // Re-render the dashboard
+                renderStudentDashboard();
+            };
+            // --- EMPLOYER DASHBOARD LOGIC ---
+            function renderEmployerDashboard() {
+                registeredStudentsListEl.innerHTML = '';
+                const studentUsers = allUsers.filter(u => u.role === 'student');
+                if (studentUsers.length === 0) {
+                    registeredStudentsListEl.innerHTML = '<p>No students are currently registered on the portal.</p>';
+                    return;
+                }
+                studentUsers.forEach(student => {
+                    const studentCard = document.createElement('div');
+                    studentCard.className = 'student-item';
+                    const currentPrimaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary-color');
+                    studentCard.style.borderLeft = `3px solid ${currentPrimaryColor}`; 
+                    studentCard.innerHTML = `
+                        <div class="student-details">
+                            <h4>${student.name}</h4>
+                            <p>Email: ${student.username}</p>
+                        </div>
+                        <span class="status-badge">${student.appliedJobIds.length} Applications</span>
+                    `;
+                    registeredStudentsListEl.appendChild(studentCard);
+                });
+            }
+            // --- PLACEMENT OFFICER DASHBOARD LOGIC (Updated for status icons) ---
+            function renderOfficerDashboard() {
+                officerApplicantsListEl.innerHTML = '';
+                let totalApplicants = 0;
+                let applicationHTML = '';
+                const currentPrimaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary-color');
+                // Helper to get status class
+                function getStatusClass(status) {
+                    if (status === 'Shortlisted') return 'status-shortlisted';
+                    if (status === 'Rejected') return 'status-rejected';
+                    return 'status-default';
+                }
+                // Iterate through each job to collect applicants
+                allJobs.forEach(job => {
+                    const applicantsData = jobApplications[job.id] || [];
+                    if (applicantsData.length > 0) {
+                        totalApplicants += applicantsData.length;
+                        applicationHTML += `
+                            <div class="job-item" style="display:block; border-color: ${currentPrimaryColor}; margin-bottom: 20px;">
+                                <h4 style="margin-bottom: 10px; color: ${currentPrimaryColor};">📄 ${job.company} - ${job.role} (${applicantsData.length} Applications)</h4>
+                                <ul style="list-style-type: none; padding-left: 0;">
+                        `;
+                        // List each applicant by name
+                        applicantsData.forEach(app => {
+                            const applicant = allUsers.find(u => u.id === app.studentId);
+                            if(applicant) {
+                                // Determine the right-side content based on status
+                                let actionContent = '';
+                                if (app.status === 'Shortlisted') {
+                                    actionContent = `<span class="status-icon icon-accepted" title="Recruited/Shortlisted">✔</span>`;
+                                } else if (app.status === 'Rejected') {
+                                    actionContent = `<span class="status-icon icon-rejected" title="Rejected">✖</span>`;
+                                } else {
+                                    // If status is 'Applied' or anything else, show the buttons
+                                    actionContent = `
+                                        <button class="officer-btn btn-recruit" onclick="updateApplicationStatus(${applicant.id}, ${job.id}, 'Shortlisted')">Recruit</button>
+                                        <button class="officer-btn btn-reject" onclick="updateApplicationStatus(${applicant.id}, ${job.id}, 'Rejected')">Reject</button>
+                                    `;
+                                }
+                                applicationHTML += `
+                                    <li class="student-item" style="margin-bottom: 8px; background: #fff; padding: 12px; border-radius: 4px; border: 1px solid #ddd;">
+                                        <div style="flex-grow: 1;">
+                                            <strong>${applicant.name}</strong> 
+                                            <span style="font-size: 0.9em; color: #666;">(${applicant.username})</span>
+                                            <span class="status-badge ${getStatusClass(app.status)}" style="margin-left: 10px;">
+                                                ${app.status}
+                                            </span>
+                                        </div>
+                                        <div>
+                                            ${actionContent}
+                                        </div>
+                                    </li>
+                                `;
+                            }
+                        });
+                        applicationHTML += `
+                                </ul>
+                            </div>
+                        `;
+                    }
+                });
+                if (totalApplicants === 0) {
+                    officerApplicantsListEl.innerHTML = '<p>No students have applied to any jobs yet.</p>';
+                } else {
+                    officerApplicantsListEl.innerHTML = applicationHTML;
+                }
+            }
+            // New Function: Update Application Status
+            window.updateApplicationStatus = function(studentId, jobId, status) {
+                if(!confirm(`Confirm status update to: ${status}?`)) return;
+                const jobApps = jobApplications[jobId];
+                if (jobApps) {
+                    const application = jobApps.find(app => app.studentId === studentId);
+                    if (application) {
+                        application.status = status;
+                        alert(`Application status updated to: ${status}.`);
+                        // Re-render the officer dashboard to show the new icon
+                        renderOfficerDashboard();
+                        // Also re-render the student dashboard so the status badge updates instantly
+                        if (currentUser && currentUser.role === 'student' && currentUser.id === studentId) {
+                             renderStudentDashboard();
+                        }
+                    }
+                }
+            }
+            // --- ADMIN DASHBOARD LOGIC ---
+            // Function to render all administrative data
+            function renderAdminDashboard() {
+                // 1. Update Student Count
+                const studentCount = allUsers.filter(u => u.role === 'student').length;
+                studentCountEl.textContent = studentCount;
+                // 2. Update Server Status Display
+                updateServerStatusDisplay();
+                // 3. Update Color Preview
+                updateColorPreview(primaryColorPickerEl.value);
+            }
+            // Function to change server status
+            window.toggleServerStatus = function() {
+                isServerActive = !isServerActive;
+                updateServerStatusDisplay();
+                alert(`Server is now ${isServerActive ? 'ACTIVE' : 'INACTIVE'}.`);
+            };
+            // Function to update the visual display of the server status
+            function updateServerStatusDisplay() {
+                serverStatusDisplayEl.innerHTML = isServerActive ? '✅ Server Status: **Active**' : '❌ Server Status: **Inactive**';
+                serverStatusDisplayEl.className = isServerActive ? 'status-active' : 'status-inactive';
+                serverStatusDisplayEl.classList.add('status-badge');
+            }
+            function updateColorPreview(color) {
+                colorPreviewEl.style.backgroundColor = color;
+            }
+            primaryColorPickerEl.addEventListener('input', (e) => {
+                updateColorPreview(e.target.value);
+            });
+            // Function to change the primary color
+            window.applyPrimaryColor = function() {
+                const newColor = primaryColorPickerEl.value;
+                document.documentElement.style.setProperty('--primary-color', newColor);
+                updateColorPreview(newColor);
+                // Alert and potentially re-render relevant dashboards to show color change live
+                alert(`Primary color changed to ${newColor}!`);
+                if (currentUser) {
+                    if (currentUser.role === 'employer') renderEmployerDashboard();
+                    if (currentUser.role === 'officer') renderOfficerDashboard();
+                }
+            }
+            // Function to reset the primary color
+            window.resetPrimaryColor = function() {
+                const defaultColor = '#007bff';
+                document.documentElement.style.setProperty('--primary-color', defaultColor);
+                primaryColorPickerEl.value = defaultColor;
+                updateColorPreview(defaultColor);
+                alert('Primary color reset to default Blue.');
+                if (currentUser) {
+                    if (currentUser.role === 'employer') renderEmployerDashboard();
+                    if (currentUser.role === 'officer') renderOfficerDashboard();
+                }
+            }
+            // --- INITIAL RENDER ---
+            switchView('landing');
+            renderAdminDashboard(); 
+        });
+    </script>
+</body>
+</html>
